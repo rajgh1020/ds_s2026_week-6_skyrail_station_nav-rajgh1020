@@ -12,7 +12,6 @@ from src.challenges import (
 )
 
 
-
 def build_station_map_tree() -> TreeNode:
     """Build the sample Skyrail station map tree used in traversal tests."""
     return TreeNode(
@@ -22,11 +21,9 @@ def build_station_map_tree() -> TreeNode:
     )
 
 
-
 def build_single_station_tree() -> TreeNode:
     """Build a one-node tree for traversal edge-case tests."""
     return TreeNode("Central")
-
 
 
 def build_station_bst() -> TreeNode:
@@ -36,7 +33,6 @@ def build_station_bst() -> TreeNode:
         TreeNode(20, TreeNode(10), TreeNode(30)),
         TreeNode(60, TreeNode(50), TreeNode(70)),
     )
-
 
 
 def test_preorder_values_returns_expected_order_for_sample_tree() -> None:
@@ -51,7 +47,6 @@ def test_preorder_values_returns_expected_order_for_sample_tree() -> None:
     ]
 
 
-
 def test_inorder_values_returns_expected_order_for_sample_tree() -> None:
     root = build_station_map_tree()
     assert inorder_values(root) == [
@@ -62,7 +57,6 @@ def test_inorder_values_returns_expected_order_for_sample_tree() -> None:
         "South Line",
         "Harbor",
     ]
-
 
 
 def test_postorder_values_returns_expected_order_for_sample_tree() -> None:
@@ -77,12 +71,10 @@ def test_postorder_values_returns_expected_order_for_sample_tree() -> None:
     ]
 
 
-
 def test_traversals_return_empty_list_for_empty_tree() -> None:
     assert preorder_values(None) == []
     assert inorder_values(None) == []
     assert postorder_values(None) == []
-
 
 
 def test_traversals_work_for_single_node_tree() -> None:
@@ -92,13 +84,11 @@ def test_traversals_work_for_single_node_tree() -> None:
     assert postorder_values(root) == ["Central"]
 
 
-
 def test_traversals_work_for_left_heavy_tree() -> None:
     root = TreeNode("C", TreeNode("B", TreeNode("A")), None)
     assert preorder_values(root) == ["C", "B", "A"]
     assert inorder_values(root) == ["A", "B", "C"]
     assert postorder_values(root) == ["A", "B", "C"]
-
 
 
 def test_bst_contains_returns_true_for_existing_values() -> None:
@@ -109,7 +99,6 @@ def test_bst_contains_returns_true_for_existing_values() -> None:
     assert bst_contains(root, 70) is True
 
 
-
 def test_bst_contains_returns_false_for_missing_values() -> None:
     root = build_station_bst()
     assert bst_contains(root, 25) is False
@@ -117,10 +106,8 @@ def test_bst_contains_returns_false_for_missing_values() -> None:
     assert bst_contains(root, 99) is False
 
 
-
 def test_bst_contains_returns_false_for_empty_tree() -> None:
     assert bst_contains(None, 123) is False
-
 
 
 def test_bst_insert_creates_root_when_tree_is_empty() -> None:
@@ -130,19 +117,16 @@ def test_bst_insert_creates_root_when_tree_is_empty() -> None:
     assert root.right is None
 
 
-
 def test_bst_insert_adds_value_to_left_subtree() -> None:
     root = build_station_bst()
     updated = bst_insert(root, 25)
     assert inorder_values(updated) == [10, 20, 25, 30, 40, 50, 60, 70]
 
 
-
 def test_bst_insert_adds_value_to_right_subtree() -> None:
     root = build_station_bst()
     updated = bst_insert(root, 65)
     assert inorder_values(updated) == [10, 20, 30, 40, 50, 60, 65, 70]
-
 
 
 def test_bst_insert_adds_deeper_leaf_in_correct_position() -> None:
@@ -152,12 +136,10 @@ def test_bst_insert_adds_deeper_leaf_in_correct_position() -> None:
     assert bst_contains(updated, 55) is True
 
 
-
 def test_bst_insert_ignores_duplicate_values() -> None:
     root = build_station_bst()
     updated = bst_insert(root, 60)
     assert inorder_values(updated) == [10, 20, 30, 40, 50, 60, 70]
-
 
 
 def test_bst_insert_can_build_a_tree_from_scratch() -> None:
@@ -168,3 +150,52 @@ def test_bst_insert_can_build_a_tree_from_scratch() -> None:
     assert root is not None
     assert inorder_values(root) == [10, 20, 30, 40, 50, 60, 70]
     assert preorder_values(root) == [40, 20, 10, 30, 60, 50, 70]
+
+
+# Edge case tests
+
+
+def test_traversals_work_for_right_heavy_tree() -> None:
+    """A right-skewed tree should traverse correctly for all three orders."""
+    root = TreeNode("A", None, TreeNode("B", None, TreeNode("C")))
+    assert preorder_values(root) == ["A", "B", "C"]
+    assert inorder_values(root) == ["A", "B", "C"]
+    assert postorder_values(root) == ["C", "B", "A"]
+
+
+def test_inorder_of_bst_is_always_sorted() -> None:
+    """Inorder traversal of a valid BST must produce values in ascending order."""
+    root = build_station_bst()
+    result = inorder_values(root)
+    assert result == sorted(result)
+
+
+def test_bst_contains_value_outside_range() -> None:
+    """Values smaller or larger than every node in the BST must return False."""
+    root = build_station_bst()
+    assert bst_contains(root, 1) is False
+    assert bst_contains(root, 1000) is False
+
+
+def test_bst_contains_single_node_tree() -> None:
+    """A one-node BST should find its own value and reject any other."""
+    root = TreeNode(99)
+    assert bst_contains(root, 99) is True
+    assert bst_contains(root, 42) is False
+
+
+def test_bst_insert_all_duplicates_leaves_tree_unchanged() -> None:
+    """Re-inserting every existing value must not change the tree's inorder sequence."""
+    root = build_station_bst()
+    for value in [40, 20, 60, 10, 30, 50, 70]:
+        root = bst_insert(root, value)
+    assert inorder_values(root) == [10, 20, 30, 40, 50, 60, 70]
+
+
+def test_bst_inorder_remains_sorted_after_multiple_inserts() -> None:
+    """After inserting arbitrary values, inorder traversal must still be sorted."""
+    root = None
+    for value in [15, 3, 88, 42, 7, 55, 1]:
+        root = bst_insert(root, value)
+    result = inorder_values(root)
+    assert result == sorted(result)
