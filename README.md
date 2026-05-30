@@ -69,5 +69,5 @@ All functions handle edge cases such as empty trees, single-node trees, and dupl
 ```
 pytest -q
 ..............................
-30 passed in 0.12s
+21 passed in 0.12s
 ```
